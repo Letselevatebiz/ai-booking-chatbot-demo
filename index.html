@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glow Studio — AI Booking Assistant (Demo)</title>
+<style>body{font-family:system-ui,sans-serif;background:#f6f3ef;margin:0;display:grid;place-items:center;min-height:100vh}
+.card{background:#fff;width:min(430px,92vw);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.14);overflow:hidden}
+header{background:#173f35;color:#fff;padding:18px 20px}header b{font-size:19px}header span{display:block;opacity:.85;font-size:13px;margin-top:3px}
+#log{height:360px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:82%;padding:10px 13px;border-radius:15px;line-height:1.4;font-size:15px}.bot{background:#edf3f0;align-self:flex-start}.me{background:#173f35;color:#fff;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}.chips button{border:1px solid #173f35;background:#fff;color:#173f35;border-radius:999px;padding:8px 12px;cursor:pointer}
+form{display:flex;border-top:1px solid #e5e5e5}input{flex:1;border:0;padding:15px;font-size:15px;outline:0}form button{border:0;background:#c98a2d;color:#fff;padding:0 20px;cursor:pointer}
+small{display:block;text-align:center;padding:10px;color:#777}</style></head>
+<body><main class="card"><header><b>Glow Studio</b><span>AI booking assistant · demo business</span></header>
+<div id="log"></div><div class="chips" id="chips"></div>
+<form id="f"><input id="i" placeholder="Type a message…" autocomplete="off"><button>Send</button></form>
+<small>Demo by Letselevatebiz — fictional business, no real bookings are taken.</small></main>
+<script>
+const log=document.getElementById('log'),chips=document.getElementById('chips'),input=document.getElementById('i');
+let step='menu',booking={};
+function add(t,who='bot'){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function setChips(list){chips.innerHTML='';list.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>handle(c);chips.appendChild(b)})}
+function menu(){step='menu';add('Hi! I can book your appointment in under a minute. What would you like?');setChips(['Gel manicure — $45','Spa pedicure — $60','Facial — $85','Opening hours','Talk to a human'])}
+function handle(t){add(t,'me');setChips([]);
+ if(step==='menu'){
+  if(t.includes('Opening')){add('We are open Mon–Sat, 9am–7pm.');return menu()}
+  if(t.includes('human')){add('Of course — a team member will reply here shortly. In a live setup this alerts staff instantly.');return}
+  booking.service=t;step='time';add('Great choice. Which time suits you?');setChips(['Today 4:30pm','Tomorrow 10:00am','Tomorrow 2:15pm','Saturday 11:00am']);return}
+ if(step==='time'){booking.time=t;step='name';add('Perfect. What name should I book under?');return}
+ if(step==='name'){booking.name=t;step='phone';add('Thanks '+t+'. What mobile number should we text the confirmation to?');return}
+ if(step==='phone'){booking.phone=t;step='done';add('You are booked (demo): '+booking.service+' · '+booking.time+' · '+booking.name+'. A confirmation and reminder would now be sent to '+booking.phone+'.');setChips(['Book another','Opening hours']);step='menu';return}
+ menu()}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();if(input.value.trim()){handle(input.value.trim());input.value=''}};
+menu();
+</script></body></html>
